@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Таблица умножения на 9 | Россия</title>
+    <style>
+        /* --- Основные стили и шрифты --- */
+        :root {
+            --ru-white: #ffffff;
+            --ru-blue: #0039A6;
+            --ru-red: #D52B1E;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --correct-green: #2E8B57; /* Темно-зеленый */
+            --hint-yellow: #FFD700;
+            --star-red: #ffcccc;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #333;
+        }
+
+        /* --- Контейнер игры --- */
+        .game-container {
+            width: 98%;
+            max-width: 1300px;
+            margin: 10px auto;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            padding-bottom: 50px;
+            box-sizing: border-box;
+        }
+
+        /* --- Заголовок и Счетчик --- */
+        header {
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: var(--ru-blue);
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--ru-blue);
+            background: #fff;
+            padding: 8px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid var(--ru-blue);
+            white-space: nowrap;
+        }
+
+        /* --- ТРИКОЛОР --- */
+        .tricolor-poem {
+            display: flex;
+            flex-direction: column;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+            border: 4px solid #ccc;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .stripe.white { 
+            background-color: var(--ru-white); 
+            height: 170px; /* Высота увеличена для 4 строк */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stripe.blue { 
+            background-color: var(--ru-blue); 
+            height: 100px;
+        }
+        .stripe.red { 
+            background-color: var(--ru-red); 
+            height: 100px;
+        }
+
+        .poem-text {
+            color: #333;
+            font-size: 1.35rem;
+            font-weight: bold;
+            line-height: 1.4;
+            white-space: pre-line;
+            text-align: center;
+            width: 90%;
+            margin: 0 auto;
+            text-shadow: 0 0 5px rgba(255,255,255,0.8);
+        }
+
+        /* --- Игровая зона --- */
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            perspective: 1000px;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* --- Фон со звездами --- */
+        .star-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-star {
+            position: absolute;
+            color: var(--star-red);
+            font-size: 3rem;
+            opacity: 0.6;
+            animation: pulseStar 4s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(255, 200, 200, 0.8);
+        }
+
+        @keyframes pulseStar {
+            0% { transform: scale(0.8) rotate(0deg); opacity: 0.4; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 0.8; }
+            100% { transform: scale(0.8) rotate(360deg); opacity: 0.4; }
+        }
+
+        /* --- Карточка с примером --- */
+        .flashcard-wrapper {
+            position: relative;
+            width: 500px;
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .flashcard {
+            background-color: var(--card-bg);
+            border: 4px solid var(--ru-blue);
+            border-radius: 20px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            position: relative;
+            transition: transform 0.3s;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .flashcard::before {
+            content: '';
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            background: linear-gradient(45deg, var(--ru-white), var(--ru-blue), var(--ru-red));
+            z-index: -1;
+            border-radius: 25px;
+            opacity: 0.3;
+        }
+
+        .equation {
+            font-size: 4.5rem;
+            color: var(--ru-blue);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .answer-slot {
+            min-width: 120px;
+            text-align: center;
+            border-bottom: 4px dashed #ccc;
+            color: var(--ru-blue);
+            transition: all 0.5s ease;
+            display: inline-block;
+        }
+
+        .answer-slot.filled {
+            border-bottom: none;
+            color: var(--correct-green); /* ЗЕЛЕНЫЙ ЦВЕТ */
+            font-weight: 900;
+        }
+
+        /* --- Блок кнопок --- */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 300px;
+            width: 100%;
+            max-width: 450px;
+            z-index: 2;
+            margin-top: 20px;
+        }
+
+        .answer-btn {
+            background-color: var(--ru-white);
+            border: 3px solid var(--ru-blue);
+            color: var(--ru-blue);
+            padding: 10px 5px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #ccc;
+            transition: all 0.2s;
+            animation: float 3s ease-in-out infinite;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #ccc;
+        }
+
+        .answer-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #ccc;
+        }
+
+        .answer-btn.wrong {
+            background-color: var(--ru-red);
+            color: white;
+            border-color: #8b0000;
+            animation: shake 0.5s;
+        }
+
+        .answer-btn.correct {
+            background-color: var(--correct-green);
+            color: white;
+            border-color: #1e5c39;
+        }
+
+        .answer-btn.hint {
+            background-color: var(--hint-yellow);
+            color: #000;
+            border-color: #b8860b;
+        }
+
+        /* --- Сообщения и управление (ИСПРАВЛЕНО) --- */
+        .controls-wrapper {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            z-index: 20;
+            position: relative;
+        }
+
+        .feedback-msg {
+            font-size: 1.5rem;
+            font-weight: bold;
+            height: auto;
+            min-height: 40px;
+            margin-top: 15px;
+            color: var(--ru-blue);
+            white-space: pre-line;
+            line-height: 1.4;
+        }
+
+        /* КНОПКА ПОДНЯТА ВЫСОКО И ПРИКРЕПЛЕНА */
+        .next-btn {
+            background-color: var(--ru-blue);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px auto 0 auto; /* Минимальный отступ сверху */
+            display: none;
+            box-shadow: 0 5px 15px rgba(0, 57, 166, 0.4);
+            animation: pulse 1.5s infinite;
+            font-family: inherit;
+        }
+
+        /* --- Экран результатов --- */
+        .result-screen {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 600px;
+            margin: 50px auto;
+            border: 5px solid var(--ru-blue);
+            position: relative;
+            z-index: 20;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            color: var(--ru-blue);
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .result-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            white-space: pre-line;
+        }
+
+        .restart-btn {
+            background-color: var(--ru-red);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* --- Анимации --- */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Canvas для звезд --- */
+        #star-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* --- Адаптивность --- */
+        @media (max-width: 1024px) {
+            h1 { font-size: 1.8rem; }
+            .flashcard-wrapper { width: 400px; height: 200px; }
+            .equation { font-size: 3.5rem; gap: 10px; }
+            .answer-slot { min-width: 90px; }
+            .stripe.white { height: 150px; }
+        }
+
+        @media (max-width: 768px) {
+            .game-area { flex-direction: column; }
+            .flashcard-wrapper { width: 90%; height: 180px; }
+            .options-container { width: 90%; margin-top: 10px; }
+            .answer-btn { font-size: 1.5rem; padding: 10px; }
+            .poem-text { font-size: 1.1rem; }
+            .stripe.white { height: 140px; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.5rem; }
+            .flashcard-wrapper { width: 100%; height: 160px; border-width: 2px; }
+            .equation { font-size: 2.5rem; gap: 5px; }
+            .answer-btn { font-size: 1.3rem; }
+            .poem-text { padding: 5px; font-size: 0.95rem; }
+            .floating-star { font-size: 2.5rem; }
+            .stripe.white { height: 130px; }
+        }
+
+        @media (max-width: 360px) {
+            .equation { font-size: 2rem; }
+            .answer-btn { font-size: 1.1rem; }
+        }
+
+        /* Горизонтальная ориентация на мобильных */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .game-container { margin: 5px auto; }
+            .tricolor-poem { display: none; }
+            .game-area { gap: 10px; flex-direction: row; }
+            .flashcard-wrapper { width: 250px; height: 150px; }
+            .equation { font-size: 2.5rem; }
+            .options-container { flex-direction: row; width: auto; }
+            .answer-btn { width: auto; padding: 5px 15px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="star-canvas"></canvas>
+
+    <div class="game-container">
+        <header>
+            <div class="header-top">
+                <h1>Таблица умножения на 9</h1>
+                <div class="progress-bar" id="progress-display">Верно: 0 из 21</div>
+            </div>
+            
+            <!-- Большой Триколор -->
+            <div class="tricolor-poem">
+                <div class="stripe white">
+                    <div class="poem-text">
+Флаг над Россией, орёл в вышине —
+Учим таблицу мы в тишине!
+Знания наши нужны для страны,
+Чтобы всегда жила без войны!
+                    </div>
+                </div>
+                <div class="stripe blue"></div>
+                <div class="stripe red"></div>
+            </div>
+        </header>
+
+        <div id="game-screen">
+            <div class="game-area">
+                <!-- Фон со звездами -->
+                <div class="star-bg" id="star-bg">
+                    <!-- Звезды добавляются JS -->
+                </div>
+
+                <!-- Карточка -->
+                <div class="flashcard-wrapper">
+                    <div class="flashcard">
+                        <div class="equation" id="equation-display">
+                            <span id="part1">9</span>
+                            <span>x</span>
+                            <span id="part2">5</span>
+                            <span>=</span>
+                            <span id="answer-slot" class="answer-slot">?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки с примерами -->
+                <div class="options-container" id="options-box">
+                    <!-- Кнопки генерируются JS -->
+                </div>
+            </div>
+
+            <!-- Блок управления (Кнопка жестко здесь) -->
+            <div class="controls-wrapper">
+                <div class="feedback-msg" id="feedback"></div>
+                <button class="next-btn" id="next-btn" onclick="nextCard()">Следующий пример ➡️</button>
+            </div>
+        </div>
+
+        <!-- Экран результатов -->
+        <div id="result-screen" class="result-screen">
+            <h2 class="result-title" id="final-title">Твой результат:</h2>
+            <p class="result-text" id="final-message"></p>
+            <button class="restart-btn" onclick="restartGame()">Начать заново 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Данные (21 карточка) ---
+        const rawData = [
+            { q: "0 x 9", c: 0, w: [9, 90] }, { q: "9 x 0", c: 0, w: [80, 99] },
+            { q: "1 x 9", c: 9, w: [19, 1] }, { q: "9 x 1", c: 9, w: [10, 8] },
+            { q: "2 x 9", c: 18, w: [16, 15] }, { q: "9 x 2", c: 18, w: [10, 14] },
+            { q: "3 x 9", c: 27, w: [28, 24] }, { q: "9 x 3", c: 27, w: [21, 37] },
+            { q: "4 x 9", c: 36, w: [32, 30] }, { q: "9 x 4", c: 36, w: [26, 46] },
+            { q: "5 x 9", c: 45, w: [35, 55] }, { q: "9 x 5", c: 45, w: [25, 65] },
+            { q: "6 x 9", c: 54, w: [64, 44] }, { q: "9 x 6", c: 54, w: [74, 34] },
+            { q: "7 x 9", c: 63, w: [54, 64] }, { q: "9 x 7", c: 63, w: [53, 43] }, 
+            { q: "8 x 9", c: 72, w: [52, 62] }, { q: "9 x 8", c: 72, w: [82, 92] },
+            { q: "9 x 9", c: 81, w: [71, 91] },
+            { q: "10 x 9", c: 90, w: [10, 109] }, { q: "9 x 10", c: 90, w: [100, 9] }
+        ];
+
+        // --- Переменные состояния ---
+        let cards = [];
+        let currentIndex = 0;
+        let score = 0;
+        let attempts = 0;
+        let isGameActive = true;
+
+        // --- DOM элементы ---
+        const part1El = document.getElementById('part1');
+        const part2El = document.getElementById('part2');
+        const answerSlotEl = document.getElementById('answer-slot');
+        const optionsBox = document.getElementById('options-box');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progressDisplay = document.getElementById('progress-display');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const finalTitleEl = document.getElementById('final-title');
+        const finalMessageEl = document.getElementById('final-message');
+        const starBg = document.getElementById('star-bg');
+
+        // --- Инициализация ---
+        function initGame() {
+            cards = [...rawData];
+            shuffleArray(cards);
+            
+            for (let i = 0; i < cards.length - 1; i++) {
+                if (areSimilar(cards[i].q, cards[i+1].q)) {
+                    let swapIndex = (i + 2 < cards.length) ? i + 2 : i - 1;
+                    if (swapIndex >= 0) {
+                        [cards[i+1], cards[swapIndex]] = [cards[swapIndex], cards[i+1]];
+                    }
+                }
+            }
+
+            currentIndex = 0;
+            score = 0;
+            isGameActive = true;
+            
+            gameScreen.style.display = 'block';
+            resultScreen.style.display = 'none';
+            updateProgress();
+            loadCard();
+            createBgStars();
+        }
+
+        function createBgStars() {
+            starBg.innerHTML = '';
+            // Равномерное распределение звезд по всей высоте экрана (0% - 100%)
+            for(let i=0; i<80; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-star';
+                el.textContent = '★';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = Math.random() * 100 + '%'; 
+                el.style.animationDelay = Math.random() * 4 + 's';
+                el.style.animationDuration = (3 + Math.random() * 3) + 's';
+                starBg.appendChild(el);
+            }
+        }
+
+        function updateProgress() {
+            progressDisplay.textContent = `Верно: ${score} из 21`;
+        }
+
+        function areSimilar(q1, q2) {
+            const nums1 = q1.split('x').map(n => parseInt(n.trim()));
+            const nums2 = q2.split('x').map(n => parseInt(n.trim()));
+            nums1.sort((a,b) => a-b);
+            nums2.sort((a,b) => a-b);
+            return nums1[0] === nums2[0] && nums1[1] === nums2[1];
+        }
+
+        // --- Логика карточки ---
+        function loadCard() {
+            const card = cards[currentIndex];
+            const parts = card.q.split('x');
+            
+            part1El.textContent = parts[0].trim();
+            part2El.textContent = parts[1].trim();
+            
+            answerSlotEl.textContent = "?";
+            answerSlotEl.className = "answer-slot";
+            answerSlotEl.style.color = "var(--ru-blue)";
+            
+            feedbackEl.textContent = "";
+            nextBtn.style.display = "none";
+            optionsBox.innerHTML = "";
+            
+            attempts = 0;
+            isGameActive = true;
+
+            let answers = [card.c, card.w[0], card.w[1]];
+            shuffleArray(answers);
+
+            answers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = `${parts[0].trim()} х ${parts[1].trim()} = ${ans}`;
+                
+                btn.onclick = () => checkAnswer(btn, ans, card.c);
+                btn.style.animationDelay = Math.random() + 's';
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selected, correct) {
+            if (!isGameActive) return;
+
+            if (selected === correct) {
+                handleCorrect(btn, correct);
+            } else {
+                handleWrong(btn, correct);
+            }
+        }
+
+        function handleCorrect(btn, val) {
+            isGameActive = false; 
+            
+            btn.classList.add('correct');
+            btn.style.animation = 'none';
+            
+            answerSlotEl.textContent = val;
+            answerSlotEl.classList.add('filled');
+            
+            const allBtns = document.querySelectorAll('.answer-btn');
+            allBtns.forEach(b => {
+                if (b !== btn) b.style.opacity = '0';
+            });
+
+            if (attempts === 0) {
+                score++;
+                feedbackEl.textContent = "Умничка! Россия тобой гордится!";
+                feedbackEl.style.color = "var(--correct-green)";
+            } else {
+                feedbackEl.textContent = "Верно! Но старайся с первого раза.";
+                feedbackEl.style.color = "var(--ru-blue)";
+            }
+            updateProgress();
+            nextBtn.style.display = "inline-block";
+        }
+
+        function handleWrong(btn, correctVal) {
+            btn.classList.add('wrong');
+            btn.disabled = true;
+            attempts++;
+
+            if (attempts >= 2) {
+                const phrases = ["Вот правильный ответ!", "Смотри внимательно!", "Запомни это!"];
+                feedbackEl.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+                feedbackEl.style.color = "var(--ru-blue)";
+
+                const allBtns = document.querySelectorAll('.answer-btn');
+                allBtns.forEach(b => {
+                    const btnVal = parseInt(b.textContent.split('=')[1].trim());
+                    if (btnVal === correctVal) {
+                        b.classList.add('hint');
+                    }
+                });
+            } else {
+                const phrases = ["Запомни! 📖", "Выучи! 🧠", "Подумай! 💭"];
+                feedbackEl.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+                feedbackEl.style.color = "var(--ru-red)";
+            }
+        }
+
+        function nextCard() {
+            currentIndex++;
+            if (currentIndex < cards.length) {
+                isGameActive = true;
+                loadCard();
+            } else {
+                showResults();
+            }
+        }
+
+        // --- Результаты ---
+        function showResults() {
+            gameScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            finalTitleEl.textContent = `Твой результат:\n${score} из 21 примера`;
+
+            let msg = "";
+            if (score === 21) {
+                msg = "Отлично! Ты показал усердие и ум.\nИменно такие ребята делают Россию сильнее!";
+            } else if (score >= 17) {
+                msg = "Хорошо! Были мелкие промахи, но успех близок! Россия становится сильнее, когда её ученики не сдаются. Вперёд!";
+            } else if (score >= 12) {
+                msg = "Надо еще подучить! Не сдавайся!\nРоссия ценит тех, кто не сдаётся!";
+            } else {
+                msg = "Каждая ошибка — урок, который делает тебя сильнее.\nТак и Россия движется вперёд: через упорство и знание!";
+            }
+            finalMessageEl.textContent = msg;
+            
+            startConfetti();
+        }
+
+        function restartGame() {
+            stopConfetti();
+            initGame();
+        }
+
+        // --- Утилиты ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- Анимация звезд (Canvas) ---
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 15 + 5;
+                this.speedX = (Math.random() - 0.5) * 10;
+                this.speedY = (Math.random() - 0.5) * 10;
+                this.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 10;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.x = canvas.width / 2;
+                    this.y = canvas.height / 2;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * this.size,
+                               -Math.sin((18 + i * 72) * Math.PI / 180) * this.size);
+                    ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * (this.size / 2),
+                               -Math.sin((54 + i * 72) * Math.PI / 180) * (this.size / 2));
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function startConfetti() {
+            stars = [];
+            for (let i = 0; i < 100; i++) {
+                stars.push(new Star());
+            }
+            animateStars();
+        }
+
+        function stopConfetti() {
+            cancelAnimationFrame(animationId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            animationId = requestAnimationFrame(animateStars);
+        }
+
+        initGame();
+
+    </script>
+</body>
+</html>
